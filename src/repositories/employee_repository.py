@@ -1,3 +1,7 @@
+# This file is Database access layer, MongoDB execution layer. Backend architecture file
+# This file's only responsibility is only interact with MongoDB 
+# This file's only job is to execute database operations
+
 from typing import Optional, Tuple, List
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -5,27 +9,25 @@ from pymongo import ASCENDING, DESCENDING
 
 from src.config.mongo import db
 
+class EmployeeRepository: # This class groups all employee database operations together
 
-class EmployeeRepository:
+    col = db.employees # This connects the repository to employees collection in MongoDB
 
-    col = db.employees
-
-    # ── Serialization ────────────────────────────────────────────────────────
-
+    # Serialization - Converting Mongo document into API friendly format (ObjectID into String)
     @staticmethod
-    def _serialize(emp: dict) -> dict:
+    def _serialize(emp: dict) -> dict: 
         if emp:
             emp["_id"] = str(emp["_id"])
         return emp
 
-    # ── Basic CRUD ────────────────────────────────────────────────────────────
-
+    # Basic CRUD
     @classmethod
-    def create(cls, data: dict):
+    def create(cls, data: dict): # Creates new employee document in MongoDB
         return cls.col.insert_one(data)
 
     @classmethod
-    def get_by_id(cls, employee_id: str) -> Optional[dict]:
+    def get_by_id(cls, employee_id: str) -> Optional[dict]: # Finds employee using Mongo _id.
+        # String ID ->  Converted to ObjectId -> MongoDB find_one() -> Serialized response returned
         try:
             doc = cls.col.find_one({"_id": ObjectId(employee_id)})
             return cls._serialize(doc)
@@ -33,17 +35,17 @@ class EmployeeRepository:
             return None
 
     @classmethod
-    def get_by_employee_code(cls, code: str) -> Optional[dict]:
+    def get_by_employee_code(cls, code: str) -> Optional[dict]: # Finds employee using employeeCode
         doc = cls.col.find_one({"employeeCode": code})
         return cls._serialize(doc)
 
     @classmethod
-    def get_by_email(cls, email: str) -> Optional[dict]:
+    def get_by_email(cls, email: str) -> Optional[dict]: # Finds employee using email. Converts email to lowercase for consistency.
         doc = cls.col.find_one({"email": email.lower()})
         return cls._serialize(doc)
 
     @classmethod
-    def update(cls, employee_id: str, data: dict):
+    def update(cls, employee_id: str, data: dict): # Updates employee document
         try:
             return cls.col.update_one(
                 {"_id": ObjectId(employee_id)},
@@ -53,16 +55,16 @@ class EmployeeRepository:
             return None
 
     @classmethod
-    def delete(cls, employee_id: str):
+    def delete(cls, employee_id: str): # Deletes employee document using _id.
         try:
             return cls.col.delete_one({"_id": ObjectId(employee_id)})
         except InvalidId:
             return None
 
-    # ── Query 1: Paginated list with filtering and sorting ────────────────────
+    # Query 1: Paginated list with filtering and sorting
 
     @classmethod
-    def get_list(
+    def get_list( # Employee listing API query, This supports pagination, filtering, sorting
         cls,
         page: int = 1,
         limit: int = 10,
@@ -71,7 +73,7 @@ class EmployeeRepository:
         status: str = None,
         department: str = None,
     ) -> Tuple[List[dict], int]:
-        """Returns (employees, total_count)."""
+        # Returns (employees, total_count)
         query = {}
         if status:
             query["status"] = status
@@ -92,10 +94,10 @@ class EmployeeRepository:
         total = cls.col.count_documents(query)
         return employees, total
 
-    # ── Query 2: Employee with groups via $lookup ─────────────────────────────
+    # Query 2: Employee with groups via $lookup
 
     @classmethod
-    def get_by_id_with_groups(cls, employee_id: str) -> Optional[dict]:
+    def get_by_id_with_groups(cls, employee_id: str) -> Optional[dict]: # This is an Aggregation query and it's purpose is to Fetch employee along with assigned groups
         try:
             oid = ObjectId(employee_id)
         except (InvalidId, Exception):
@@ -104,7 +106,7 @@ class EmployeeRepository:
         pipeline = [
             {"$match": {"_id": oid}},
             {
-                "$lookup": {
+                "$lookup": { # JOIN 
                     "from": "employee_groups",
                     "localField": "_id",
                     "foreignField": "employeeId",
@@ -156,7 +158,7 @@ class EmployeeRepository:
         doc["_id"] = str(doc["_id"])
         return doc
 
-    # ── Query 3: Department-wise employee count ───────────────────────────────
+    # Query 3: Department-wise employee count
 
     @classmethod
     def get_department_count(cls) -> List[dict]:
@@ -167,7 +169,7 @@ class EmployeeRepository:
         ]
         return list(cls.col.aggregate(pipeline))
 
-    # ── Query 4: Employees by joining date range ──────────────────────────────
+    # Query 4: Employees by joining date range
 
     @classmethod
     def get_by_joining_date_range(cls, from_date, to_date) -> List[dict]:

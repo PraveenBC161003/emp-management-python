@@ -1,18 +1,20 @@
+# This is the Central Application Boot strapper or Main Backend assembly layer, It's responsibility is Building and writing the complete Flask microservice together 
+
 from flask import Flask, jsonify # jsonify - Converts Python dict into JSON response
 
 # Config imports - application settings [ DEBUG, PORT, MONGO_URI, REDIS_HOST, APP_NAME ]
 from src.config.settings import Config
-from src.config.mongo import setup_indexes # Imports MongoDB index setup function - email index, employeeCode index, department index
+from src.config.mongo import setup_indexes    # Imports MongoDB index setup function - email index, employeeCode index, department index
 from src.config.redis_client import get_redis # Imports Redis connection initializer, Creates Redis cache connection
 
 # Routes import
 from src.api.v1.employees.routes import employee_bp # This imports employee blueprint = API module grouping
-from src.api.v1.groups.routes import group_bp # This imports Group APIs
+from src.api.v1.groups.routes import group_bp       # This imports Group APIs
 
-# Thi file is the "Central Application Bootstrap" - It builds the entire Flask microservice. Every major backend system component gets connected here.
+# This file is the "Central Application Bootstrap" - It builds the entire Flask microservice. Every major backend system component gets connected here.
 
-def create_app():  # This is the Application Factory Function, Very important enterprise pattern
-    app = Flask(__name__) # Creates Flask application object. Actual backend application
+def create_app():                  # This is the Application Factory Function, Very important enterprise pattern
+    app = Flask(__name__)          # Creates Flask application object. Actual backend application
     app.config.from_object(Config) # This loads all the settings from Config
 
     # Setup MongoDB indexes

@@ -10,7 +10,7 @@ class GroupModel:
     def group_schema(data: dict) -> dict:
         now = datetime.now(timezone.utc)
         return {
-            "groupCode": data["groupCode"].strip(),
+            "groupCode": data["groupCode"].strip(), 
             "name": data["name"].strip(),
             "description": data.get("description"),
             "type": data["type"],

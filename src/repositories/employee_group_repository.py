@@ -5,19 +5,20 @@ from pymongo import ASCENDING
 from src.config.mongo import db
 
 
-class EmployeeGroupRepository:
+class EmployeeGroupRepository: # Central employee database access, To group all employee DB operations together.
 
-    col = db.employee_groups
+    col = db.employee_groups # Creates reusable Mongo collection reference.
 
-    @staticmethod
+
+    # Serialization - Converting Mongo document into API friendly format
+    @staticmethod # Pure helper function - does not use cls, does not use self
     def _serialize(doc: dict) -> dict:
         if doc:
             doc["_id"] = str(doc["_id"])
         return doc
-
+    
     @classmethod
-    def assign(cls, mapping: dict):
-        """Upsert so re-assigning is idempotent."""
+    def assign(cls, mapping: dict): # Upsert so re-assigning is idempotent
         return cls.col.update_one(
             {
                 "employeeId": mapping["employeeId"],
@@ -38,8 +39,7 @@ class EmployeeGroupRepository:
             return None
 
     @classmethod
-    def get_groups_for_employee(cls, employee_id: str) -> list:
-        """Return group details for all groups an employee belongs to."""
+    def get_groups_for_employee(cls, employee_id: str) -> list: # Return group details for all groups an employee belongs to
         try:
             oid = ObjectId(employee_id)
         except (InvalidId, Exception):

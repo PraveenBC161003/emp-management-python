@@ -5,7 +5,6 @@ from pymongo import DESCENDING, ASCENDING
 
 from src.config.mongo import db
 
-
 class GroupRepository:
 
     col = db.groups

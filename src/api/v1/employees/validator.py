@@ -27,7 +27,7 @@ class EmployeeValidator:
             if not val or (isinstance(val, str) and not val.strip()):
                 return False, "{} is required".format(field)
 
-        if not EMAIL_RE.match(data["email"]):
+        if not EMAIL_RE.match(data["email"]): # dictionary indexing
             return False, "Invalid email format"
 
         if data["status"] not in VALID_STATUSES:

@@ -14,7 +14,7 @@ from src.utils.cache_helper import (
 from src.config.settings import Config
 
 
-# ── Cache key builders ─────────────────────────────────────────────────────
+# Cache key builders 
 
 def _key_list(**kwargs) -> str:
     return f"employees:list:{kwargs}"
@@ -38,7 +38,7 @@ def _invalidate_list_caches():
     delete_cache_by_pattern("employees:date-range:*")
 
 
-# ── Service functions ──────────────────────────────────────────────────────
+# Service functions
 
 def list_employees(page, limit, sort_by, sort_order, status, department):
     key = _key_list(page=page, limit=limit, sort_by=sort_by,
@@ -53,7 +53,7 @@ def list_employees(page, limit, sort_by, sort_order, status, department):
     )
     result = {
         "employees": employees,
-        "pagination": {
+        "pagination": { 
             "page": page,
             "limit": limit,
             "total": total,

@@ -10,7 +10,6 @@ group_bp = Blueprint(
     url_prefix="/api/v1/groups"
 )
 
-
 @group_bp.route("/", methods=["GET"])
 def list_groups():
     groups = group_service.list_groups()

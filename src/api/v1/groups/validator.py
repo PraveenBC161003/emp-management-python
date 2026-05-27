@@ -3,7 +3,6 @@ from src.models.group_model import VALID_GROUP_TYPES, VALID_GROUP_STATUSES
 
 REQUIRED_FIELDS = ["groupCode", "name", "type"]
 
-
 class GroupValidator:
 
     @classmethod

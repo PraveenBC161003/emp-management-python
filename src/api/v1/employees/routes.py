@@ -1,5 +1,7 @@
-from flask import Blueprint, request
+# API request entry layer or Request control layer. The most important backend file, because every client request enters
+# backend through routes
 
+from flask import Blueprint, request      # Blueprint - Modular API grouping system, request - Incoming HTTP request object
 from src.api.v1.employees.validator import EmployeeValidator
 from src.services import employee_service
 from src.utils.response import success_response, error_response
@@ -10,18 +12,17 @@ employee_bp = Blueprint(
     url_prefix="/api/v1/employees"
 )
 
-# Special / Analytics routes — MUST be before /<employee_id> 
+# Special/Analytics routes — Must be before "/<employee_id>"
 
+# Query 3: Department-wise employee count using $group aggregation.
 @employee_bp.route("/analytics/department-count", methods=["GET"])
 def department_count():
-    """Query 3: Department-wise employee count using $group aggregation."""
     data = employee_service.get_department_count()
     return success_response(data, "Department count fetched successfully")
 
-
+# Query 4: Employees joined within a date range.
 @employee_bp.route("/joining-date-range", methods=["GET"])
 def joining_date_range():
-    """Query 4: Employees joined within a date range."""
     ok, err, params = EmployeeValidator.validate_date_range(request.args)
     if not ok:
         return error_response(err, 400)
@@ -30,7 +31,6 @@ def joining_date_range():
         params["from_date"], params["to_date"]
     )
     return success_response(employees, "Employees fetched by joining date range")
-
 
 @employee_bp.route("/create-and-assign-group", methods=["POST"])
 def create_and_assign():
@@ -56,9 +56,7 @@ def create_and_assign():
         result, "Employee created and assigned to group successfully", 201
     )
 
-
 # Core CRUD
-
 @employee_bp.route("/", methods=["GET"])
 def list_employees():
     """
@@ -71,7 +69,6 @@ def list_employees():
 
     result = employee_service.list_employees(**params)
     return success_response(result, "Employees fetched successfully")
-
 
 @employee_bp.route("/", methods=["POST"])
 def create_employee():
@@ -89,7 +86,6 @@ def create_employee():
 
     return success_response(employee, "Employee created successfully", 201)
 
-
 @employee_bp.route("/<employee_id>", methods=["GET"])
 def get_employee(employee_id):
     """Query 2: Single employee with group details via $lookup aggregation."""
@@ -97,7 +93,6 @@ def get_employee(employee_id):
     if err:
         return error_response(err, 404)
     return success_response(employee, "Employee fetched successfully")
-
 
 @employee_bp.route("/<employee_id>", methods=["PUT"])
 def update_employee(employee_id):
@@ -122,7 +117,6 @@ def delete_employee(employee_id):
     if not ok:
         return error_response(err, 404)
     return success_response(None, "Employee deleted successfully")
-
 
 # Group Assignment 
 
@@ -149,3 +143,6 @@ def remove_group(employee_id, group_id):
     if not ok:
         return error_response(err, 404)
     return success_response(None, "Employee removed from group successfully")
+
+# Complete flow of this file
+# Client/API Request -> routes.py -> validator.py -> service.py -> repository.py -> MongoDB -> Response returned
